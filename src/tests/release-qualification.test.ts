@@ -171,6 +171,69 @@ test('discovery groups variants inside the window and picks the explicit one', a
   ]);
 });
 
+test('discovery groups variants released on different days of the window', async () => {
+  // NITROUS, week 04.12.26: Spotify listed an explicit edition on the Friday
+  // and an explicit and a clean one on the Thursday. Newest first, as Spotify
+  // lists an artist's releases.
+  const reads = fixtureReads({
+    artists: [
+      {
+        id: 'art-d',
+        name: 'Don',
+        albums: [
+          {
+            id: 'n-friday-explicit',
+            name: 'NITROUS',
+            type: 'album',
+            release_date: '2026-06-05',
+            markets: 184,
+            explicit: true,
+            tracks: [],
+          },
+          {
+            id: 'n-thursday-explicit',
+            name: 'NITROUS',
+            type: 'album',
+            release_date: '2026-06-04',
+            markets: 184,
+            explicit: true,
+            tracks: [],
+          },
+          {
+            id: 'n-thursday-clean',
+            name: 'NITROUS',
+            type: 'album',
+            release_date: '2026-06-04',
+            markets: 184,
+            explicit: false,
+            tracks: [],
+          },
+        ],
+      },
+    ],
+  });
+  const r = run(reads);
+
+  const releases = await discoverArtist(
+    r,
+    { name: 'Don', ...P1, spotifyId: 'art-d' },
+    WINDOW,
+  );
+
+  assert.deepEqual(
+    releases?.map((x) => x.id),
+    ['n-friday-explicit'],
+  );
+  assert.deepEqual(r.decisions, [
+    {
+      kind: 'variant-picked',
+      release: 'NITROUS',
+      variantCount: 3,
+      explicit: true,
+    },
+  ]);
+});
+
 test('discovery anchors to the stored Spotify id, ignoring same-name artists', async () => {
   const reads = fixtureReads({
     artists: [

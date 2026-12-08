@@ -115,13 +115,18 @@ export interface RawRelease {
   markets: number;
 }
 
-/** Group releases by normalized name + date + type, for dedup. */
+/**
+ * Group releases by normalized name + type, for dedup. The date is left out:
+ * Spotify can list editions of one release on different days of the same
+ * window (an explicit edition on Thursday, another on Friday), and those are
+ * still variants of one release.
+ */
 export function groupReleases(
   releases: RawRelease[],
 ): Map<string, RawRelease[]> {
   const groups = new Map<string, RawRelease[]>();
   for (const release of releases) {
-    const key = `${release.name.toLowerCase().trim()}|${release.release_date}|${release.type}`;
+    const key = `${release.name.toLowerCase().trim()}|${release.type}`;
     const group = groups.get(key);
     if (group) group.push(release);
     else groups.set(key, [release]);
