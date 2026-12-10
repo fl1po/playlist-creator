@@ -42,16 +42,11 @@ export interface AuthManager {
 
 const SCOPES = [
   'user-read-private',
-  'user-read-email',
   'user-read-playback-state',
-  'user-modify-playback-state',
-  'user-read-currently-playing',
   'playlist-read-private',
   'playlist-modify-private',
   'playlist-modify-public',
   'user-library-read',
-  'user-library-modify',
-  'user-read-recently-played',
 ];
 
 const AUTH_STATE_TTL_MS = 10 * 60 * 1000;
