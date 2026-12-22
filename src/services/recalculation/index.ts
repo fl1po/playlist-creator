@@ -367,7 +367,8 @@ export async function syncPending(
       trustedArtists: roster,
       // Newly-promoted artists backfill their whole recent back-catalogue, so
       // hold them to a higher bar than the weekly gate — twice the configured
-      // minimum — to keep stale low-popularity releases out.
+      // minimum — to keep stale low-popularity releases out. Promotion sync
+      // also drops the ones whose popularity is unknown.
       minPopularity: userConfig.editorialFilter.minPopularity * 2,
     },
     ports.sync,

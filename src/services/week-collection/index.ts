@@ -316,6 +316,13 @@ export type CollectionDecision =
       popularity: number;
     }
   | {
+      /** Deezer has no match for it; only promotion sync drops these. */
+      kind: 'unknown-popularity';
+      artist: string;
+      release: string;
+      albumId: string;
+    }
+  | {
       kind: 'deluxe-stripped';
       release: string;
       baseName: string;

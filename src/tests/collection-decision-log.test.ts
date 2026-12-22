@@ -43,6 +43,15 @@ const ROWS: {
     },
     ['  Filtered (low popularity 7): A — R'],
   ],
+  'unknown-popularity': [
+    {
+      kind: 'unknown-popularity',
+      artist: 'A',
+      release: 'R',
+      albumId: 'x',
+    },
+    ['  Filtered (unknown popularity): A — R'],
+  ],
   'deluxe-stripped': [
     {
       kind: 'deluxe-stripped',

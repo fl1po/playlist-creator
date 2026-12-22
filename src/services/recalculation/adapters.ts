@@ -1,8 +1,8 @@
 import { playlistReads } from '../../lib/playlist-reads/index.js';
 import type { UserSession } from '../../lib/user-session.js';
 import {
-  deezerPopularitySource,
   spotifyPlaylistWrites,
+  syncPopularitySource,
 } from '../promotion-sync/adapters.js';
 import type { ReleaseReads } from '../week-collection/index.js';
 import { spotifyReleaseReads } from '../week-collection/spotify-reads.js';
@@ -35,7 +35,7 @@ export function spotifyRecalculationPorts(
     sync: {
       reads: opts.reads ?? spotifyReleaseReads(session.gateway),
       playlists,
-      popularity: deezerPopularitySource(() =>
+      popularity: syncPopularitySource(() =>
         session.gateway.signal?.throwIfAborted(),
       ),
       writes: spotifyPlaylistWrites(session.gateway),

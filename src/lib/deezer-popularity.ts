@@ -12,6 +12,12 @@ export interface DeezerPopularityOptions {
   onNotFound?: (artistName: string, releaseName: string) => void;
   /** Cooperative cancellation — throws to abort. Called before each release lookup. */
   checkAbort?: () => void;
+  /**
+   * What a failed Deezer request comes to. 'unknown' (the default) omits the
+   * release, as if Deezer didn't have it; 'throw' rejects the whole lookup,
+   * for a caller that drops unknown releases.
+   */
+  failedLookup?: 'unknown' | 'throw';
 }
 
 /** A Deezer track rank (0–1,000,000) on the 0–100 popularity scale. */
@@ -42,14 +48,16 @@ function fuzzyMatch(a: string, b: string): boolean {
  * Fetch popularity scores from Deezer for a set of releases.
  * Returns a Map of release ID → normalized popularity (0–100).
  *
- * Releases not found on Deezer are omitted from the map (they'll pass
- * through filterLowPopularity unchanged).
+ * Releases not found on Deezer are omitted from the map: week collection keeps
+ * them, promotion sync drops them.
  */
 export async function fetchDeezerPopularities(
   releases: Map<string, FoundRelease>,
   options?: DeezerPopularityOptions,
 ): Promise<Map<string, number>> {
-  const client = new DeezerClient();
+  const client = new DeezerClient({
+    throwOnFailure: options?.failedLookup === 'throw',
+  });
   const popularities = new Map<string, number>();
   const entries = [...releases.entries()];
   let done = 0;

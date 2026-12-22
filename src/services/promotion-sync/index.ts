@@ -288,7 +288,10 @@ export async function syncPriorityChanges(
 
       if (foundReleases.size === 0) continue;
 
-      const { kept } = await gate(run, foundReleases, minPopularity);
+      // Unknown popularity is dropped here, unlike in week collection: a
+      // backfill adds an artist's releases to every unprocessed playlist at
+      // once, so a prolific one Deezer barely carries would flood them.
+      const { kept } = await gate(run, foundReleases, minPopularity, 'drop');
       if (kept.size === 0) continue;
 
       // By key too: a single of a song the playlist already holds from its

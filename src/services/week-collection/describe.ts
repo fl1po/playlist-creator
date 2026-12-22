@@ -38,6 +38,10 @@ export function describeDecision(d: CollectionDecision): LogLine[] {
           `  Filtered (low popularity ${d.popularity}): ${d.artist} — ${d.release}`,
         ),
       ];
+    case 'unknown-popularity':
+      return [
+        line(`  Filtered (unknown popularity): ${d.artist} — ${d.release}`),
+      ];
     case 'deluxe-stripped':
       return [
         line(

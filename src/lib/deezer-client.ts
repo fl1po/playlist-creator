@@ -5,6 +5,11 @@
 
 const BASE_URL = 'https://api.deezer.com';
 const MIN_INTERVAL_MS = 100; // 10 req/sec
+/**
+ * Error codes that pass with time: quota exceeded, service busy. Any other
+ * (such as 800, no data) is Deezer's answer about what was asked.
+ */
+const TEMPORARY_ERRORS = new Set([4, 700]);
 
 interface DeezerAlbumSearchResult {
   id: number;
@@ -109,6 +114,16 @@ export class DeezerClient {
   private lastRequestTime = 0;
   private mutex: Promise<void> = Promise.resolve();
   private readonly counts = emptyDeezerStats();
+  private readonly throwOnFailure: boolean;
+
+  /**
+   * By default a failed request reads as null or an empty list. With
+   * `throwOnFailure`, `searchAlbum` and `getAlbum` throw instead, for callers
+   * that must tell a failure from Deezer not having the album.
+   */
+  constructor(opts: { throwOnFailure?: boolean } = {}) {
+    this.throwOnFailure = opts.throwOnFailure ?? false;
+  }
 
   /** A snapshot of this client's calls so far. */
   stats(): DeezerCallStats {
@@ -133,6 +148,14 @@ export class DeezerClient {
     } finally {
       release();
     }
+  }
+
+  /** What a failed request comes to: null, or a throw with `throwOnFailure`. */
+  private failure(reason: string, path: string): null {
+    if (this.throwOnFailure) {
+      throw new Error(`Deezer lookup failed (${reason}): ${path}`);
+    }
+    return null;
   }
 
   private async fetch<T>(path: string, retries = 3): Promise<T | null> {
@@ -160,17 +183,22 @@ export class DeezerClient {
 
       if (!res.ok) {
         this.counts.failed++;
-        return null;
+        return this.failure(`HTTP ${res.status}`, path);
       }
 
-      const data = (await res.json()) as T & { error?: unknown };
+      const data = (await res.json()) as T & {
+        error?: { code?: number; message?: string };
+      };
       if (data.error) {
         this.counts.failed++;
-        return null;
+        const { code, message } = data.error;
+        return code !== undefined && TEMPORARY_ERRORS.has(code)
+          ? this.failure(message ?? `error ${code}`, path)
+          : null;
       }
       return data;
     }
-    return null;
+    return this.failure('HTTP 429', path);
   }
 
   /**

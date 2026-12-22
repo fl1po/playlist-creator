@@ -1,8 +1,18 @@
 import type { SpotifyGateway } from '../../lib/spotify/gateway.js';
+import { deezerPopularitySource } from '../week-collection/adapters.js';
+import type { PopularitySource } from '../week-collection/index.js';
 import type { PlaylistWrites } from './index.js';
 
-/** Deezer release popularity, reused from week collection. */
-export { deezerPopularitySource } from '../week-collection/adapters.js';
+/**
+ * Week collection's Deezer popularity, except that a failed lookup throws. The
+ * sync drops releases of unknown popularity, so a failure read as unknown would
+ * lose them for good; a failed sync leaves its changes pending (ADR-0002).
+ */
+export function syncPopularitySource(
+  checkAbort?: () => void,
+): PopularitySource {
+  return deezerPopularitySource(checkAbort, 'throw');
+}
 
 const WRITE_CHUNK = 100;
 

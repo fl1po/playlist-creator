@@ -1,4 +1,7 @@
-import { fetchDeezerPopularities } from '../../lib/deezer-popularity.js';
+import {
+  type DeezerPopularityOptions,
+  fetchDeezerPopularities,
+} from '../../lib/deezer-popularity.js';
 import type {
   Candidate,
   CandidateRequest,
@@ -14,10 +17,15 @@ import type {
 /** Production PopularitySource: Deezer track ranks normalized to 0–100. */
 export function deezerPopularitySource(
   checkAbort?: () => void,
+  failedLookup?: DeezerPopularityOptions['failedLookup'],
 ): PopularitySource {
   return {
     lookup(releases, onProgress) {
-      return fetchDeezerPopularities(releases, { onProgress, checkAbort });
+      return fetchDeezerPopularities(releases, {
+        onProgress,
+        checkAbort,
+        failedLookup,
+      });
     },
   };
 }

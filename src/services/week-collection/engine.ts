@@ -66,13 +66,15 @@ export interface Collected {
 
 /**
  * Drop releases below `minPopularity`, each with a `low-popularity` decision.
- * A release with no known popularity passes. Returns the popularity map too:
- * week collection ranks by it and feeds it to the AI phase.
+ * A release with no known popularity passes, unless `unknown` is 'drop': then
+ * it's dropped with an `unknown-popularity` decision. Returns the popularity
+ * map too: week collection ranks by it and feeds it to the AI phase.
  */
 export async function gate(
   run: Run,
   releases: Map<string, FoundRelease>,
   minPopularity: number,
+  unknown: 'keep' | 'drop' = 'keep',
 ): Promise<{
   kept: Map<string, FoundRelease>;
   dropped: FoundRelease[];
@@ -85,6 +87,16 @@ export async function gate(
   const kept = new Map<string, FoundRelease>();
   const dropped: FoundRelease[] = [];
   for (const [id, release] of releases) {
+    if (unknown === 'drop' && !popularity.has(id)) {
+      run.decisions.push({
+        kind: 'unknown-popularity',
+        artist: release.artistName,
+        release: release.name,
+        albumId: id,
+      });
+      dropped.push(release);
+      continue;
+    }
     if (!low.has(id)) {
       kept.set(id, release);
       continue;

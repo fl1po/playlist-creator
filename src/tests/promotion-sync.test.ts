@@ -436,6 +436,54 @@ test('addition: the lenient minPopularity bar decides whether a release survives
   assert.deepEqual(kept.writes.added.get('pl1'), ['m1']);
 });
 
+test('addition: a release with no known popularity is not backfilled, and the drop is recorded', async () => {
+  // A newly promoted artist can release several singles a week that Deezer
+  // doesn't carry; only the one it knows to be popular belongs in the backfill.
+  const single = (id: string, name: string, trackId: string) => ({
+    id,
+    name,
+    type: 'single',
+    release_date: IN_WINDOW,
+    tracks: [{ id: trackId, name, key: `delta::${name.toLowerCase()}` }],
+  });
+  const catalog: Catalog = {
+    artists: [
+      {
+        id: 'art-d',
+        name: 'Delta',
+        albums: [
+          single('sgl-hit', 'Hit', 'h1'),
+          single('sgl-obscure', 'Obscure', 'o1'),
+        ],
+      },
+    ],
+    playlists: [{ id: 'pl1', name: WEEK, tracks: [] }],
+  };
+  const writes = recordingWrites();
+
+  const result = await syncPriorityChanges(
+    [{ artist: 'Delta', from: 4, to: 2 }],
+    input({
+      unprocessedPlaylists: playlistList(catalog),
+      trustedArtists: trusted({ Delta: ac(2, 20, 'art-d') }),
+    }),
+    ports(catalog, fixtureReads(catalog), writes, { 'sgl-hit': 70 }),
+  );
+
+  assert.deepEqual(writes.added.get('pl1'), ['h1']);
+  assert.deepEqual(
+    result.decisions.filter((d) => d.kind !== 'release-found'),
+    [
+      {
+        kind: 'unknown-popularity',
+        artist: 'Delta',
+        release: 'Obscure',
+        albumId: 'sgl-obscure',
+      },
+    ],
+  );
+});
+
 test('no P1/P2 boundary crossings: nothing is read or written', async () => {
   const catalog: Catalog = {
     artists: [],

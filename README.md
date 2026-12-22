@@ -60,7 +60,7 @@ For each unfilled Friday:
 5. Applies smart filtering:
    - **Variant dedup** — picks explicit version with most markets
    - **Deluxe handling** — only adds bonus tracks, skips originals already present
-   - **Low popularity removal** — uses Deezer track rank (normalized 0–100) alongside Spotify popularity, drops releases below a configurable threshold
+   - **Low popularity removal** — uses Deezer track rank (normalized 0–100) alongside Spotify popularity, drops releases below a configurable threshold. Releases Deezer doesn't have are kept here, but not when a newly promoted artist is backfilled into existing playlists
    - **Genre filtering** — configurable accepted/rejected genre lists
    - **Instrumental/clean/acoustic removal** — filters variant editions
    - **AW + Liked Songs dedup** — skips tracks already in your sources
